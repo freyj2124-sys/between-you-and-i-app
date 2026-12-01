@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>BETWEEN US — A space for two</title>
+<style>
+:root{--bg:#080808;--panel:#141414;--panel2:#21090d;--line:#70212b;--text:#f7eeee;--muted:#c2b2b3;--accent:#ff3347;--accent2:#c0182c;--good:#8ed4b0;--warn:#f0c27b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#3a0b11 0%,var(--bg) 55%);color:var(--text);font:16px/1.55 'Avenir Next', 'Segoe UI', sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.app{max-width:980px;margin:auto;padding:20px 18px 100px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px 20px}h1,h2,h3,.brand,.eyebrow{font-family:'Arial Black','Avenir Next',sans-serif;letter-spacing:.025em}h1,h2,h3{font-weight:800}.brand{font-family:'Arial Black','Impact',sans-serif;font-size:clamp(25px,5vw,34px);font-weight:900;letter-spacing:.12em;color:#ffe5e7;text-transform:uppercase}.tag{font-size:10px;letter-spacing:.16em;color:#df858d}.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#351015;border:1px solid var(--line);color:var(--accent);font-weight:800}
+nav{display:flex;gap:8px;overflow:auto;padding:8px 0 16px;position:sticky;top:0;background:rgba(16,14,24,.92);backdrop-filter:blur(14px);z-index:4}
+nav button,.btn{border:1px solid var(--line);background:#171313;color:var(--muted);padding:10px 14px;border-radius:13px;white-space:nowrap}
+nav button.active,.btn.primary{background:linear-gradient(135deg,#c51e32,#7d1423);border-color:#ff6977;color:white}
+.panel{background:linear-gradient(145deg,rgba(36,26,50,.96),rgba(27,23,37,.96));border:1px solid var(--line);border-radius:22px;padding:20px;margin:12px 0;box-shadow:0 16px 45px #0003}
+.hero{padding:26px;background:linear-gradient(135deg,#3a0b11,#16090b 75%)}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(28px,6vw,44px);line-height:1.1;margin-bottom:12px}h2{font-size:22px;margin-bottom:8px}h3{font-size:17px;margin-bottom:6px}.muted{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:.15em;color:var(--accent);font-weight:700}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{background:#171313;border:1px solid #4a2025;border-radius:17px;padding:16px}.tile .symbol{font-size:24px;margin-bottom:8px}.tile p{font-size:13px;color:var(--muted);margin:4px 0 12px}.field{margin:14px 0}.field label{display:block;font-size:13px;color:#ead0d1;margin-bottom:7px}input,textarea,select{width:100%;border:1px solid #71333b;background:#101010;color:var(--text);padding:12px 13px;border-radius:12px;outline:none}textarea{min-height:110px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--accent)}.choices{display:flex;flex-wrap:wrap;gap:8px}.choice{border:1px solid var(--line);background:#191521;color:var(--muted);padding:10px 13px;border-radius:12px}.choice.selected{background:#791b29;color:white;border-color:#ff6d79}.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;margin-top:8px}.btn:disabled{opacity:.45;cursor:not-allowed}.full{width:100%}.notice{padding:12px 14px;border-radius:12px;background:#17251f;border:1px solid #355b48;color:#b7e8cf;font-size:13px;margin-top:12px}.warning{background:#2b2117;border-color:#70542d;color:#f1d5a7}.stat{font-size:24px;font-weight:800;color:#ffe5e7}.list{display:grid;gap:10px}.item{background:#171313;border:1px solid #4a2025;border-radius:14px;padding:14px}.item small{color:var(--muted)}.bottomnote{text-align:center;color:#a58d8e;font-size:11px;margin:28px 0}.hidden{display:none!important}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pill{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:5px 9px;color:var(--accent)}
+@media(max-width:620px){.app{padding:12px 12px 90px}.grid,.two-col{grid-template-columns:1fr}.panel{padding:16px}nav{margin:0 -12px;padding:8px 12px}.top{padding-bottom:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div><div class="brand">BETWEEN US.</div><div class="tag">LOVE · HONESTY · UNDERSTANDING</div></div><div class="avatar" id="avatar">♡</div></header>
+<nav id="nav"></nav>
+<main id="view"></main>
+<div class="bottomnote">BETWEEN US · EARLY ACCESS PROTOTYPE<br>Made for connection without losing yourself.</div>
+</div>
+<script>
+const pages=[
+ ['Home','⌂'],['Check-in','♡'],['Connect','✧'],['Reality Check','◎'],['Journal','▤'],['Growth','✦'],['Our Space','♧']
+];
+const prompts=[
+ 'What makes you feel emotionally safe in a relationship?',
+ 'What is one small thing your partner does that makes you feel loved?',
+ 'What does loyalty mean to you in everyday life?',
+ 'When do you feel most understood?',
+ 'What is something you would like more of in your relationship?',
+ 'How can we disagree while still showing respect?',
+ 'What is one thing you appreciate but rarely say out loud?'
+];
+const state={page:'Home',mood:'Connected',need:'Quality time',profile:JSON.parse(localStorage.getItem('bu_profile')||'{}'),checkins:JSON.parse(localStorage.getItem('bu_checkins')||'[]'),journal:JSON.parse(localStorage.getItem('bu_journal')||'[]'),answers:JSON.parse(localStorage.getItem('bu_answers')||'[]'),promptIndex:Number(localStorage.getItem('bu_prompt')||0)};
+const $=s=>document.querySelector(s);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function save(k,v){localStorage.setItem('bu_'+k,JSON.stringify(v));}
+function nav(){ $('#nav').innerHTML=pages.map(([p,ic])=>`<button class="${state.page===p?'active':''}" data-page="${p}">${ic} ${p}</button>`).join('');$('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.page=b.dataset.page;render()});}
+function card(title,desc,icon,action,label){return `<div class="tile"><div class="symbol">${icon}</div><h3>${title}</h3><p>${desc}</p><button class="btn" data-go="${action}">${label||'Open'}</button></div>`}
+function render(){
+ nav();$('#avatar').textContent=(state.profile.name||'♡').slice(0,1).toUpperCase();
+ let v='';
+ if(state.page==='Home'){
+  v=`<section class="panel hero"><div class="eyebrow">A SPACE FOR TWO</div><h1>Love deserves honesty.</h1><p class="muted">Understand each other, communicate openly, and build something healthier together.</p><span class="pill">Your feelings matter · Your boundaries matter</span></section>
+  <h2>Your relationship space</h2><div class="grid">${card('Emotional check-in','Name what you feel and what you need.','♡','Check-in')}${card('Deep connection','Questions that go beyond small talk.','✧','Connect')}${card('Reality Check','Untangle facts, feelings, patterns, and boundaries.','◎','Reality Check')}${card('Private journal','A place for thoughts that are yours alone.','▤','Journal')}</div>
+  <section class="panel"><div class="eyebrow">TODAY’S REMINDER</div><h2>You should never have to abandon yourself to keep someone else.</h2><p class="muted">Healthy love makes room for honesty, respect, independence, and repair.</p></section>
+  <section class="panel"><h3>Quick snapshot</h3><div class="two-col"><div><div class="stat">${state.checkins.length}</div><small class="muted">Check-ins on this device</small></div><div><div class="stat">${state.answers.length}</div><small class="muted">Conversation answers</small></div></div></section>`;
+ } else if(state.page==='Check-in'){
+  v=`<section class="panel"><div class="eyebrow">YOUR EMOTIONAL CHECK-IN</div><h1>How’s your heart?</h1><p class="muted">Check in with yourself before trying to understand anyone else.</p>
+  <div class="field"><label>How are you feeling?</label><div class="choices">${['Connected','Loved','Anxious','Hurt','Frustrated','Disconnected','Hopeful','Overwhelmed'].map(x=>`<button class="choice ${state.mood===x?'selected':''}" data-mood="${x}">${x}</button>`).join('')}</div></div>
+  <div class="field"><label>What do you need right now?</label><div class="choices">${['Quality time','Affection','Reassurance','Space','Honest communication','Practical support'].map(x=>`<button class="choice ${state.need===x?'selected':''}" data-need="${x}">${x}</button>`).join('')}</div></div>
+  <div class="field"><label>Anything you want to express?</label><textarea id="checkNote" placeholder="Today I’m feeling…"></textarea></div><button class="btn primary full" id="saveCheck">Save check-in</button><div id="checkMsg"></div></section>
+  <section class="panel"><h3>Recent check-ins</h3>${state.checkins.length?state.checkins.slice(0,5).map(c=>`<div class="item"><b>${esc(c.mood)}</b> · ${esc(c.need)}<br><small>${esc(c.date)}</small><p>${esc(c.note)}</p></div>`).join(''):'<p class="muted">Your saved check-ins will appear here on this device.</p>'}</section>`;
+ } else if(state.page==='Connect'){
+  let q=prompts[state.promptIndex%prompts.length];
+  v=`<section class="panel"><div class="eyebrow">DAILY CONNECTION</div><h1>Let’s get real.</h1><p class="muted">Choose a question, take turns, and listen without rushing to fix or defend.</p><span class="pill">QUESTION ${state.promptIndex%prompts.length+1} OF ${prompts.length}</span><h2 style="margin-top:20px">${q}</h2><div class="field"><label>Your answer</label><textarea id="answer" placeholder="Write your honest answer…"></textarea></div><button class="btn primary full" id="saveAnswer">Save answer on this device</button><button class="btn full" id="nextPrompt">Next question →</button><div id="answerMsg"></div></section>
+  <section class="panel"><h3>Saved answers</h3>${state.answers.length?state.answers.slice().reverse().map(a=>`<div class="item"><small>${esc(a.date)}</small><p><b>${esc(a.question)}</b></p>${esc(a.answer)}</div>`).join(''):'<p class="muted">Your conversation history will show here.</p>'}</section>`;
+ } else if(state.page==='Reality Check'){
+  v=`<section class="panel"><div class="eyebrow">BALANCED PERSPECTIVE</div><h1>The Reality Check.</h1><p class="muted">Describe a situation. Separate what happened from what you fear it means.</p><div class="field"><label>What happened? Include words or actions you remember.</label><textarea id="situation" style="min-height:150px" placeholder="Here’s what happened…"></textarea></div><button class="btn primary full" id="review">Build my reflection guide</button><div id="reflection"></div></section>
+  <section class="panel"><h3>Five things to consider</h3><div class="list">${[['Facts','What actually happened, without interpretation?'],['Feelings','What did this bring up for you?'],['Patterns','Is this isolated, or has it happened before?'],['Boundaries','Was a boundary crossed? Was it communicated?'],['Repair','What would meaningful accountability look like?']].map(([a,b],i)=>`<div class="item"><b>${i+1}. ${a}</b><br><small>${b}</small></div>`).join('')}</div></section><div class="notice warning">Threats, intimidation, coercion, and physical violence are serious. You do not need to prove both sides equally to deserve safety.</div>`;
+ } else if(state.page==='Journal'){
+  v=`<section class="panel"><div class="eyebrow">PRIVATE BY DEFAULT</div><h1>Your space. Your words.</h1><p class="muted">Journal entries are stored only in this browser on this device in this prototype. They are not shared with a partner.</p><div class="field"><label>What’s on your mind?</label><textarea id="journalText" style="min-height:170px" placeholder="Dear journal…"></textarea></div><button class="btn primary full" id="saveJournal">Save private entry</button><div id="journalMsg"></div></section><section class="panel"><h3>Past entries</h3>${state.journal.length?state.journal.slice().reverse().map((j,i)=>`<div class="item"><small>${esc(j.date)}</small><p>${esc(j.text)}</p><button class="btn" data-delete="${state.journal.length-1-i}">Delete entry</button></div>`).join(''):'<p class="muted">Your entries will appear here.</p>'}</section>`;
+ } else if(state.page==='Growth'){
+  v=`<section class="panel hero"><div class="eyebrow">GROW TOGETHER, STAY YOURSELF</div><h1>Healthy love is a practice.</h1><p class="muted">Small consistent actions matter more than grand promises.</p></section><div class="list">${[['♡','Love languages','Explore how you give and receive affection.'],['♧','Trust & boundaries','Name what respect, safety, and privacy mean to you.'],['✦','Keep the spark','Make room for play, intimacy, and new experiences.'],['✧','Personal growth','Keep your own identity, friendships, and goals.'],['↻','Repair & accountability','Turn apologies into changed behavior.']].map(x=>`<div class="item"><h3>${x[0]} ${x[1]}</h3><small>${x[2]}</small></div>`).join('')}</div>`;
+ } else {
+  v=`<section class="panel"><div class="eyebrow">SHARED SPACE SETUP</div><h1>Our Space.</h1><p class="muted">Set up the two-person space on this device. Real partner invitations and live syncing require a secure online backend and are not active in this prototype.</p><div class="field"><label>Your display name</label><input id="myName" placeholder="Your name" value="${esc(state.profile.name||'')}"></div><div class="field"><label>Partner’s display name (optional)</label><input id="partnerName" placeholder="Partner’s name" value="${esc(state.profile.partner||'')}"></div><button class="btn primary full" id="saveProfile">Save names</button><div id="profileMsg"></div><div class="panel"><h3>Connection code preview</h3><p class="muted">This is a local demo code, not a working invitation.</p><div class="stat" id="code">${esc(state.profile.code||'— — — — — —')}</div><button class="btn" id="makeCode">Generate demo code</button></div></section><div class="notice warning">Prototype privacy note: local browser storage is not encrypted or account-protected. Do not use this demo for highly sensitive information or on a shared device.</div>`;
+ }
+ $('#view').innerHTML=v;
+ bind();
+}
+function bind(){
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{state.page=b.dataset.go;render()});
+ document.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{state.mood=b.dataset.mood;render()});
+ document.querySelectorAll('[data-need]').forEach(b=>b.onclick=()=>{state.need=b.dataset.need;render()});
+ const on=(id,fn)=>{let e=$('#'+id);if(e)e.onclick=fn};
+ on('saveCheck',()=>{state.checkins.push({mood:state.mood,need:state.need,note:$('#checkNote').value,date:new Date().toLocaleString()});save('checkins',state.checkins);render();$('#checkMsg')?.classList.add('notice')});
+ on('saveAnswer',()=>{let a=$('#answer').value.trim();if(!a)return;state.answers.push({question:prompts[state.promptIndex%prompts.length],answer:a,date:new Date().toLocaleString()});save('answers',state.answers);render()});
+ on('nextPrompt',()=>{state.promptIndex++;localStorage.setItem('bu_prompt',state.promptIndex);render()});
+ on('review',()=>{let s=$('#situation').value.trim();if(!s)return;$('#reflection').innerHTML=`<div class="notice" style="margin-top:16px"><b>Your reflection guide</b><p>1. Write down only the observable actions and exact words.</p><p>2. Name the emotion and what it may be telling you.</p><p>3. Consider whether this is a repeated pattern.</p><p>4. Identify the boundary or need involved.</p><p>5. Decide what response would protect your wellbeing.</p><p><small>This is a reflection framework, not an AI assessment or a verdict about either person.</small></p></div>`});
+ on('saveJournal',()=>{let t=$('#journalText').value.trim();if(!t)return;state.journal.push({text:t,date:new Date().toLocaleString()});save('journal',state.journal);render()});
+ document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{state.journal.splice(Number(b.dataset.delete),1);save('journal',state.journal);render()});
+ on('saveProfile',()=>{state.profile={name:$('#myName').value.trim(),partner:$('#partnerName').value.trim(),code:state.profile.code||''};save('profile',state.profile);render()});
+ on('makeCode',()=>{state.profile.code=Math.random().toString(36).slice(2,8).toUpperCase();save('profile',state.profile);render()});
+}
+render();
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
